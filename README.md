@@ -26,8 +26,11 @@ https://github.com/user-attachments/assets/dde2e52d-2df0-434a-821a-1ff0636d1b03
    git clone https://github.com/taramenjakmaksimovic/weather-app.git
 2. **Open in Android Studio**: <br>
 Select "Open an Existing Project" and navigate to the cloned directory.
-3. **Set your API key**: <br>
-Navigate to `app/src/main/java/com/example/weatherapp/api/Constant.kt` and replace `"YOUR_API_KEY"` with your own API key.
+3. **Set your API key**:  
+   Add your Weather API key to `local.properties` in the root folder of the project:
+   ```properties
+   WEATHER_API_KEY=YOUR_API_KEY_HERE
+   ```
 4. **Run the app**: <br>
 Select your emulator or connected device and click "Run" button.
 
