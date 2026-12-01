@@ -1,4 +1,4 @@
-package com.example.weatherapp
+package com.example.weatherapp.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -46,8 +46,6 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextLayoutInput
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -55,16 +53,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.example.weatherapp.api.NetworkResponse
-import com.example.weatherapp.api.WeatherModel
+import com.example.weatherapp.R
+import com.example.weatherapp.data.NetworkResponse
+import com.example.weatherapp.data.model.WeatherModel
 import com.example.weatherapp.ui.theme.CardColor2
 import com.example.weatherapp.ui.theme.DayColor
 import com.example.weatherapp.ui.theme.DayColor2
 import com.example.weatherapp.ui.theme.MyBlue
 import com.example.weatherapp.ui.theme.MyGray
 import com.example.weatherapp.ui.theme.NightColor
-
-
+import com.example.weatherapp.viewmodel.WeatherViewModel
 
 @Composable
 fun WeatherPage(viewModel: WeatherViewModel) {
@@ -123,8 +121,7 @@ fun WeatherPage(viewModel: WeatherViewModel) {
                 .background(backgroundBrush)
                 .padding(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
-        )
-        {
+        ) {
             Spacer(modifier = Modifier.height(20.dp))
             Row(
                 modifier = Modifier
@@ -134,11 +131,12 @@ fun WeatherPage(viewModel: WeatherViewModel) {
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 OutlinedTextField(
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
                         .onKeyEvent { event ->
-                            if (event.type == KeyEventType.KeyUp && event.key == Key.Enter ){
+                            if (event.type == KeyEventType.KeyUp && event.key == Key.Enter) {
                                 city = city.trim()
-                                if(city.isNotBlank()) {
+                                if (city.isNotBlank()) {
                                     viewModel.getData(city)
                                     keyboardController?.hide()
                                 }
@@ -149,8 +147,8 @@ fun WeatherPage(viewModel: WeatherViewModel) {
                         },
                     value = city,
                     onValueChange = {
-                          city = it.replace("\n", "")
-                              .replaceFirstChar { char -> char.uppercaseChar()}
+                        city = it.replace("\n", "")
+                            .replaceFirstChar { char -> char.uppercaseChar() }
                     },
                     label = {
                         Text(
@@ -176,8 +174,8 @@ fun WeatherPage(viewModel: WeatherViewModel) {
                     keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(
                         onSearch = {
-                            city=city.trim()
-                            if(city.isNotBlank()) {
+                            city = city.trim()
+                            if (city.isNotBlank()) {
                                 viewModel.getData(city)
                                 keyboardController?.hide()
                             }
@@ -196,43 +194,41 @@ fun WeatherPage(viewModel: WeatherViewModel) {
                         tint = MyBlue
                     )
                 }
-
             }
-                when (val result = weatherResult.value) {
-                    is NetworkResponse.Error -> {
-                        Box(
+            when (val result = weatherResult.value) {
+                is NetworkResponse.Error -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = result.message,
+                            color = Color.Red,
+                            fontSize = 30.sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
                             modifier = Modifier
-                                .fillMaxSize()
-                                .padding(16.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = result.message,
-                                color = Color.Red,
-                                fontSize = 30.sp,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth().padding(16.dp)
-                            )
-                        }
-                    }
-
-                    NetworkResponse.Loading -> {
-                        CircularProgressIndicator()
-                    }
-
-                    is NetworkResponse.Success -> {
-                        WeatherDetails(data = result.data, textColor)
-                    }
-
-                    null -> {
-
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                        )
                     }
                 }
 
+                NetworkResponse.Loading -> {
+                    CircularProgressIndicator()
+                }
+
+                is NetworkResponse.Success -> {
+                    WeatherDetails(data = result.data, textColor)
+                }
+
+                null -> {}
             }
         }
     }
+}
 
 @Composable
 fun WeatherDetails(data: WeatherModel, textColor: Color) {
@@ -247,7 +243,7 @@ fun WeatherDetails(data: WeatherModel, textColor: Color) {
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically
-        ){
+        ) {
             Icon(
                 imageVector = Icons.Default.LocationOn,
                 contentDescription = "Location icon",
@@ -260,33 +256,33 @@ fun WeatherDetails(data: WeatherModel, textColor: Color) {
                 fontWeight = FontWeight.Bold,
                 fontSize = 30.sp,
                 textAlign = TextAlign.Center,
-                color=textColor
+                color = textColor
             )
         }
         Spacer(modifier = Modifier.height(20.dp))
         Text(
-            text="Feels like: " + data.current.feelslike_c + " °C",
+            text = "Feels like: " + data.current.feelslike_c + " °C",
             fontSize = 20.sp,
             color = MyGray,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(20.dp))
         Text(
-            text=" ${data.current.temp_c} °C",
+            text = " ${data.current.temp_c} °C",
             fontSize = 56.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
-            color=textColor
+            color = textColor
         )
         Spacer(modifier = Modifier.height(20.dp))
         AsyncImage(
             modifier = Modifier.size(160.dp),
-            model = "https:${data.current.condition.icon}".replace("64x64","128x128"),
+            model = "https:${data.current.condition.icon}".replace("64x64", "128x128"),
             contentDescription = "Condition icon"
         )
         Spacer(modifier = Modifier.height(20.dp))
         Text(
-            text=data.current.condition.text,
+            text = data.current.condition.text,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             color = MyBlue,
@@ -297,41 +293,37 @@ fun WeatherDetails(data: WeatherModel, textColor: Color) {
             colors = CardDefaults.cardColors(
                 containerColor = CardColor2
             )
-        ){
+        ) {
             Column(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    modifier=Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
                     WeatherKeyVal("Humidity", data.current.humidity + " %", R.drawable.drop)
                     WeatherKeyVal("Wind speed", data.current.wind_kph + " km/h", R.drawable.air)
-
                 }
                 Row(
-                    modifier=Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
                     WeatherKeyVal("UV", data.current.uv, R.drawable.sun)
-                    WeatherKeyVal("Pressure", data.current.pressure_mb+ " mb", R.drawable.pressure)
-
+                    WeatherKeyVal("Pressure", data.current.pressure_mb + " mb", R.drawable.pressure)
                 }
                 Row(
-                    modifier=Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
                     WeatherKeyVal("Local time", data.location.localtime.split(" ")[1], null)
-                    WeatherKeyVal("Local date", data.location.localtime.split(" ")[0]
-                        .split("-").reversed().joinToString("-"), null)
-
+                    WeatherKeyVal(
+                        "Local date", data.location.localtime.split(" ")[0]
+                            .split("-").reversed().joinToString("-"), null
+                    )
                 }
-
             }
-
         }
     }
-
 }
 
 @Composable
@@ -349,17 +341,15 @@ fun WeatherKeyVal(key: String, value: String, icon: Int? = null) {
             Spacer(modifier = Modifier.height(4.dp))
         }
         Text(
-            text=key,
+            text = key,
             fontWeight = FontWeight.SemiBold,
             color = Color.White
         )
         Text(
-            text=value,
+            text = value,
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
-            color= MyBlue
+            color = MyBlue
         )
-
     }
-
 }
