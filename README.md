@@ -44,3 +44,9 @@ Select your emulator or connected device and click "Run" button.
 - [Retrofit](https://square.github.io/retrofit/)
 - [Android Jetpack Compose Runtime](https://developer.android.com/jetpack/androidx/releases/compose-runtime#kts)
 - [Android Studio](https://developer.android.com/studio)
+
+---
+## 📋 Future improvements
+
+Planned features and improvements are tracked in the Issues section of this repository.
+
